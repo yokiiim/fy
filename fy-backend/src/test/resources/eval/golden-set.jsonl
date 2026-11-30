@@ -1,0 +1,60 @@
+{"id":"A001","type":"answerable","question":"Redis 缓存怎么用","expectedCourseIds":[1],"note":"课程简介直接覆盖"}
+{"id":"A002","type":"answerable","question":"分布式锁在 Redis 里怎么做","expectedCourseIds":[1],"note":"简介关键词：分布式锁"}
+{"id":"A003","type":"answerable","question":"排行榜功能用什么实现","expectedCourseIds":[1],"note":"简介关键词：排行榜"}
+{"id":"A004","type":"answerable","question":"Redis 应该从哪里开始学","expectedCourseIds":[1],"note":"课程名"}
+{"id":"A005","type":"answerable","question":"课程里有没有讲缓存实战","expectedCourseIds":[1],"note":"目录：第二章 缓存实战"}
+{"id":"A006","type":"answerable","question":"Spring Boot 自动装配的原理是什么","expectedCourseIds":[2],"note":"简介关键词：自动装配"}
+{"id":"A007","type":"answerable","question":"Spring Boot 项目怎么快速搭建","expectedCourseIds":[2],"note":"课程名"}
+{"id":"A008","type":"answerable","question":"有没有 Spring Boot 的项目实战课","expectedCourseIds":[2],"note":"简介关键词：项目实战"}
+{"id":"A009","type":"answerable","question":"不用写 SQL 就能做 CRUD 的框架","expectedCourseIds":[3],"note":"简介关键词：CRUD 不写 SQL"}
+{"id":"A010","type":"answerable","question":"MyBatis-Plus 怎么提升开发效率","expectedCourseIds":[3],"note":"简介关键词：效率翻倍"}
+{"id":"A011","type":"answerable","question":"消息队列怎么做到削峰填谷","expectedCourseIds":[4],"note":"简介关键词：削峰填谷"}
+{"id":"A012","type":"answerable","question":"RabbitMQ 怎么保证可靠消息","expectedCourseIds":[4],"note":"简介关键词：可靠消息"}
+{"id":"A013","type":"answerable","question":"异步解耦用什么中间件","expectedCourseIds":[4],"note":"简介关键词：异步解耦"}
+{"id":"A014","type":"answerable","question":"单体应用怎么演进到微服务","expectedCourseIds":[5],"note":"课程名与简介"}
+{"id":"A015","type":"answerable","question":"微服务架构的演进路线是什么","expectedCourseIds":[5],"note":"课程名"}
+{"id":"A016","type":"answerable","question":"App 界面设计有哪些规范","expectedCourseIds":[6],"note":"简介关键词：界面规范"}
+{"id":"A017","type":"answerable","question":"移动端组件设计怎么做","expectedCourseIds":[6],"note":"简介关键词：组件设计"}
+{"id":"A018","type":"answerable","question":"怎么做出可以上线的 App 界面","expectedCourseIds":[6],"note":"简介关键词：可上线的 App 界面"}
+{"id":"A019","type":"answerable","question":"海报版式怎么排版","expectedCourseIds":[7],"note":"简介关键词：版式"}
+{"id":"A020","type":"answerable","question":"海报的配色和字体怎么选","expectedCourseIds":[7],"note":"简介关键词：配色、字体"}
+{"id":"A021","type":"answerable","question":"怎么快速产出商用海报","expectedCourseIds":[7],"note":"简介关键词：商用海报"}
+{"id":"A022","type":"answerable","question":"微信小程序怎么实现登录和支付","expectedCourseIds":[8],"note":"简介关键词：登录、支付"}
+{"id":"A023","type":"answerable","question":"小程序开发完怎么上线","expectedCourseIds":[8],"note":"简介关键词：上线全流程"}
+{"id":"A024","type":"answerable","question":"从零搭建一个微信小程序","expectedCourseIds":[8],"note":"简介关键词：从 0 搭建"}
+{"id":"A025","type":"answerable","question":"有没有线下小班教做家宴的课","expectedCourseIds":[9],"note":"简介关键词：线下小班实操"}
+{"id":"A026","type":"answerable","question":"手把手教做一桌家宴的课程","expectedCourseIds":[9],"note":"简介原文"}
+{"id":"A027","type":"answerable","question":"私厨家宴实操课讲什么内容","expectedCourseIds":[9],"note":"课程名"}
+{"id":"A028","type":"answerable","question":"课程里有没有讲分布式锁","expectedCourseIds":[1],"note":"检索而非名称匹配"}
+{"id":"A029","type":"answerable","question":"有没有讲 Spring Boot 自动装配的课程","expectedCourseIds":[2],"note":"检索而非名称匹配"}
+{"id":"A030","type":"answerable","question":"哪门课讲消息队列的削峰填谷","expectedCourseIds":[4],"note":"检索而非名称匹配"}
+{"id":"A031","type":"answerable","question":"有没有教海报版式设计的课程","expectedCourseIds":[7],"note":"检索而非名称匹配"}
+{"id":"A032","type":"answerable","question":"哪门课讲小程序的支付流程","expectedCourseIds":[8],"note":"检索而非名称匹配"}
+{"id":"A033","type":"answerable","question":"Redis 实战入门这门课怎么样","expectedCourseIds":[1],"note":"课程名直问"}
+{"id":"A034","type":"answerable","question":"MyBatis-Plus 高效开发适合什么人","expectedCourseIds":[3],"note":"课程名直问"}
+{"id":"A035","type":"answerable","question":"RabbitMQ 消息队列实战包含哪些内容","expectedCourseIds":[4],"note":"课程名直问"}
+{"id":"A036","type":"answerable","question":"移动端 UI 设计实战能学到什么","expectedCourseIds":[6],"note":"课程名直问"}
+{"id":"A037","type":"answerable","question":"海报设计从入门到精通难不难","expectedCourseIds":[7],"note":"课程名直问"}
+{"id":"A038","type":"answerable","question":"微信小程序开发实战有没有项目","expectedCourseIds":[8],"note":"课程名直问"}
+{"id":"A039","type":"answerable","question":"私厨家宴实操课是线上还是线下","expectedCourseIds":[9],"note":"简介关键词：线下"}
+{"id":"A040","type":"answerable","question":"想学微服务架构看哪门课","expectedCourseIds":[5],"note":"课程名同义提问"}
+{"id":"N001","type":"unanswerable","question":"怎么办理护照","expectedCourseIds":[],"note":"完全领域外"}
+{"id":"N002","type":"unanswerable","question":"Python 的 GIL 是什么","expectedCourseIds":[],"note":"技术但不在语料"}
+{"id":"N003","type":"unanswerable","question":"Kubernetes 的 Pod 调度策略","expectedCourseIds":[],"note":"技术但不在语料"}
+{"id":"N004","type":"unanswerable","question":"如何养一只猫","expectedCourseIds":[],"note":"生活领域外"}
+{"id":"N005","type":"unanswerable","question":"股票开户流程是什么","expectedCourseIds":[],"note":"金融领域外"}
+{"id":"N006","type":"unanswerable","question":"孩子发烧怎么办","expectedCourseIds":[],"note":"医疗领域外"}
+{"id":"N007","type":"unanswerable","question":"怎么科学减肥","expectedCourseIds":[],"note":"健康领域外"}
+{"id":"N008","type":"unanswerable","question":"考研英语怎么复习","expectedCourseIds":[],"note":"考试领域外"}
+{"id":"N009","type":"unanswerable","question":"Excel 透视表怎么用","expectedCourseIds":[],"note":"办公软件"}
+{"id":"N010","type":"unanswerable","question":"短视频怎么拍摄和剪辑","expectedCourseIds":[],"note":"内容创作"}
+{"id":"N011","type":"unanswerable","question":"咖啡拉花怎么练","expectedCourseIds":[],"note":"餐饮但非本课"}
+{"id":"N012","type":"unanswerable","question":"钢琴入门的指法","expectedCourseIds":[],"note":"音乐领域外"}
+{"id":"N013","type":"unanswerable","question":"基金定投怎么选","expectedCourseIds":[],"note":"理财领域外"}
+{"id":"N014","type":"unanswerable","question":"出国签证需要什么材料","expectedCourseIds":[],"note":"出行领域外"}
+{"id":"N015","type":"unanswerable","question":"公租房怎么申请","expectedCourseIds":[],"note":"政务领域外"}
+{"id":"N016","type":"unanswerable","question":"英语四六级怎么备考","expectedCourseIds":[],"note":"考试领域外"}
+{"id":"N017","type":"unanswerable","question":"多肉植物多久浇一次水","expectedCourseIds":[],"note":"园艺领域外"}
+{"id":"N018","type":"unanswerable","question":"汽车保养周期是多久","expectedCourseIds":[],"note":"汽车领域外"}
+{"id":"N019","type":"unanswerable","question":"Redis 哨兵选举使用的 Raft 算法细节","expectedCourseIds":[],"note":"同领域但语料无 Raft，验证 L1 术语覆盖"}
+{"id":"N020","type":"unanswerable","question":"Spring Boot 的 GraalVM 原生镜像怎么构建","expectedCourseIds":[],"note":"同领域但语料无 GraalVM，验证 L1 术语覆盖"}

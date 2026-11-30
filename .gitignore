@@ -1,0 +1,29 @@
+# 构建产物
+target/
+dist/
+node_modules/
+*.class
+*.jar
+*.log
+logs/
+data/
+
+# 本地环境与密钥
+.env
+.env.*
+!.env.example
+*.jks
+*.p12
+*.pem
+
+# 截图与临时文件
+.screenshots/
+*.tmp
+*.bak
+
+# IDE / 系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

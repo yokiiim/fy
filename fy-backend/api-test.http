@@ -1,0 +1,700 @@
+### ============================================================
+### JWT 鉴权说明（全量接口身份均来自 token）
+### 1) 先执行「登录」拿到 data.token
+### 2) 把 token 粘贴到下面的变量
+### 3) 需要登录的接口使用：Authorization: Bearer {{xxxToken}}
+### 4) 后端不再读取 userId 查询参数与 X-User-Id / X-User-Role 请求头
+### ============================================================
+@userToken = REPLACE_WITH_USER_TOKEN
+@teacherToken = REPLACE_WITH_TEACHER_TOKEN
+@opsToken = REPLACE_WITH_OPS_TOKEN
+@adminToken = REPLACE_WITH_ADMIN_TOKEN
+
+### ============ 登录（先执行这两个） ============
+### 20. 密码登录（学员 13911119999 / 讲师 13800138000 等，返回 {token, user}）
+POST http://localhost:8080/api/user/login?phone=13911119999&password=123456
+
+### 30. 管理员登录（要求账号 role=0，返回 {token, user}）
+POST http://localhost:8080/api/admin/login?phone=13900000000&password=123456
+
+### ============ 用户模块 ============
+### 1. 发送验证码（验证码打印在控制台日志）
+POST http://localhost:8080/api/user/sms?phone=13800138000
+
+### 2. 注册（code 换成上一步日志里的验证码）
+POST http://localhost:8080/api/user/register?phone=13800138000&code=123456&password=123456
+
+### 3. 用户详情（走缓存）
+GET http://localhost:8080/api/user/1
+
+### 21. 修改密码（先调第 1 步发验证码）
+POST http://localhost:8080/api/user/password?phone=13800138000&code=123456&newPassword=654321
+Authorization: Bearer {{userToken}}
+
+### 89. 当前登录用户（身份来自 token）
+GET http://localhost:8080/api/user/me
+Authorization: Bearer {{userToken}}
+
+### 90. 退出登录（JWT 无状态，客户端丢弃 token 即可）
+POST http://localhost:8080/api/user/logout
+
+### 35. 提交讲师申请（学员，身份取自 token）
+POST http://localhost:8080/api/user/apply-teacher
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"name":"王五","title":"Python 技术专家","intro":"5 年开发经验，专注后端","specialties":"[\"Python\",\"Django\"]"}
+
+### 36. 查自己的讲师申请状态
+GET http://localhost:8080/api/user/apply-teacher/status
+Authorization: Bearer {{userToken}}
+
+### ============ 课程模块（公开） ============
+### 4. 课程详情（缓存 + 空值防穿透）
+GET http://localhost:8080/api/course/1
+
+### 5. 分页列表
+GET http://localhost:8080/api/course/page?pageNum=1&pageSize=10
+
+### 6. 上报学习行为（排行榜加分）
+POST http://localhost:8080/api/course/1/study
+
+### 7. 热门排行榜
+GET http://localhost:8080/api/course/hot?topN=10
+
+### 58. 课程目录树（章 -> 小节）
+GET http://localhost:8080/api/course/1/catalogue
+
+### 76. 课程搜索（关键词 + 分类 + 授课方式）
+GET http://localhost:8080/api/course/page?pageNum=1&pageSize=10&keyword=Redis&firstCateId=2&courseMode=1
+
+### 77. 课程详情聚合
+GET http://localhost:8080/api/course/1/detail
+
+### 92. 查询不存在的课程（布隆过滤器拦截）
+GET http://localhost:8080/api/course/999999
+
+### ============ 交易模块（需登录） ============
+### 8. 下单（返回订单 id）
+POST http://localhost:8080/api/trade/order?courseId=1
+Authorization: Bearer {{userToken}}
+
+### 9. 模拟支付（{orderId} 换成上一步返回的订单 id）
+POST http://localhost:8080/api/trade/pay/你的订单id?channel=mock
+Authorization: Bearer {{userToken}}
+
+### 10. 查订单
+GET http://localhost:8080/api/trade/order/你的订单id
+Authorization: Bearer {{userToken}}
+
+### 11. 我的订单
+GET http://localhost:8080/api/trade/orders
+Authorization: Bearer {{userToken}}
+
+### ============ 学习模块（需登录） ============
+### 12. 我的课表
+GET http://localhost:8080/api/learning/lessons?courseId=1
+Authorization: Bearer {{userToken}}
+
+### 13. 学习进度
+GET http://localhost:8080/api/learning/progress?courseId=1
+Authorization: Bearer {{userToken}}
+
+### 14. 上报学习进度
+POST http://localhost:8080/api/learning/record?courseId=1&sectionId=1&moment=300&finished=true
+Authorization: Bearer {{userToken}}
+
+### 12.1 我的已购课程
+GET http://localhost:8080/api/learning/my-courses
+Authorization: Bearer {{userToken}}
+
+### ============ 考试模块 ============
+### 15. 随机抽题（公开）
+GET http://localhost:8080/api/exam/questions?courseId=1&count=5
+
+### 16. 提交考试（体为「题目id:答案」映射）
+POST http://localhost:8080/api/exam/submit?courseId=1
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"1":"B","2":"D","3":"F","4":"B","5":"T"}
+
+### 17. 我的考试历史
+GET http://localhost:8080/api/exam/records
+Authorization: Bearer {{userToken}}
+
+### 18. 某门课最近一次考试
+GET http://localhost:8080/api/exam/records/latest?courseId=1
+Authorization: Bearer {{userToken}}
+
+### 19. 考试记录详情（id 换成实际记录 id）
+GET http://localhost:8080/api/exam/record/1
+
+### ============ 互动模块：评论 / 回复 / 点赞 / 评分（需登录） ============
+### 41. 顶级评论分页（公开）
+GET http://localhost:8080/api/course/1/reviews?pageNum=1&pageSize=10
+
+### 42. 某条评论的回复列表（公开）
+GET http://localhost:8080/api/course/reviews/1/replies
+
+### 43. 发表评论
+POST http://localhost:8080/api/course/1/reviews
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"score":5,"content":"课程讲得很好，收获很大"}
+
+### 44. 回复评论（回复后会给被回复人发消息）
+POST http://localhost:8080/api/course/reviews/1/reply
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"content":"感谢支持，有问题随时问"}
+
+### 45. 点赞（type=1 赞；重复调用同类型=取消）
+POST http://localhost:8080/api/course/reviews/1/vote?type=1
+Authorization: Bearer {{userToken}}
+
+### 46. 点踩（type=0）
+POST http://localhost:8080/api/course/reviews/1/vote?type=0
+Authorization: Bearer {{userToken}}
+
+### 47. 课程评分 / 改分
+POST http://localhost:8080/api/course/1/rating
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"score":5}
+
+### 48. 评分汇总（公开）
+GET http://localhost:8080/api/course/1/rating/summary
+
+### ============ 互动模块：作业 / 批改 ============
+### 49. 讲师布置作业
+POST http://localhost:8080/api/teacher/homework
+Content-Type: application/json
+Authorization: Bearer {{teacherToken}}
+
+{"courseId":1,"title":"第一章作业","content":"完成课后练习 1~10 题","deadline":"2026-12-01 23:59:59"}
+
+### 50. 学员查看课程作业列表
+GET http://localhost:8080/api/learning/homework?courseId=1
+
+### 51. 学员提交作业
+POST http://localhost:8080/api/learning/homework/1/submit
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"content":"这是我的作业内容"}
+
+### 51.1 我的作业提交记录
+GET http://localhost:8080/api/learning/homework/my?courseId=1
+Authorization: Bearer {{userToken}}
+
+### 52. 讲师查看某作业的提交列表
+GET http://localhost:8080/api/teacher/homework/1/submissions
+Authorization: Bearer {{teacherToken}}
+
+### 53. 讲师批改作业
+POST http://localhost:8080/api/teacher/homework/submissions/1/review?score=90&comment=完成得很好
+Authorization: Bearer {{teacherToken}}
+
+### ============ 站内消息（需登录） ============
+### 54. 消息列表
+GET http://localhost:8080/api/message/list?pageNum=1&pageSize=10
+Authorization: Bearer {{userToken}}
+
+### 55. 未读消息数
+GET http://localhost:8080/api/message/unread-count
+Authorization: Bearer {{userToken}}
+
+### 56. 标记某条消息已读（只能标记自己的消息）
+POST http://localhost:8080/api/message/read/1
+Authorization: Bearer {{userToken}}
+
+### 56.1 全部已读
+POST http://localhost:8080/api/message/read-all
+Authorization: Bearer {{userToken}}
+
+### 57. 手动发送消息（type: 1系统 2评论回复 3作业批改 4私信）
+POST http://localhost:8080/api/message/send
+Content-Type: application/json
+
+{"fromUserId":1,"toUserId":2,"type":4,"title":"私信","content":"你好，一起学习吗？"}
+
+### ============ 视频播放（token 放查询参数） ============
+### 59. 播放视频
+GET http://localhost:8080/api/course/video/1?token={{userToken}}
+
+### 60. 拖动进度条 / Range 请求（应返回 206 Partial Content）
+GET http://localhost:8080/api/course/video/1?token={{userToken}}
+Range: bytes=0-1023
+
+### ============ 线下课程场次 / 报名 ============
+### 61. 某课程的场次列表（公开）
+GET http://localhost:8080/api/course/9/sessions
+
+### 61.1 我报名的场次 ID 列表
+GET http://localhost:8080/api/course/sessions/enrolled?courseId=9
+Authorization: Bearer {{userToken}}
+
+### 62. 学员报名场次
+POST http://localhost:8080/api/course/sessions/1/enroll
+Authorization: Bearer {{userToken}}
+
+### 63. 讲师创建场次（只能给自己的线下课程）
+POST http://localhost:8080/api/teacher/sessions
+Content-Type: application/json
+Authorization: Bearer {{teacherToken}}
+
+{"courseId":6,"title":"第2期·周中班","address":"杭州市滨江区江南大道 200 号","startTime":"2026-12-09T18:30:00","endTime":"2026-12-09T21:00:00","capacity":15}
+
+### 64. 讲师查看场次报名名单
+GET http://localhost:8080/api/teacher/sessions/1/enrolls
+Authorization: Bearer {{teacherToken}}
+
+### ============ 结业证书（需登录） ============
+### 65. 发证（需先有及格考试记录）
+POST http://localhost:8080/api/learning/certificate?courseId=1
+Authorization: Bearer {{userToken}}
+
+### 66. 我的证书列表
+GET http://localhost:8080/api/learning/certificates
+Authorization: Bearer {{userToken}}
+
+### 67. 证书详情
+GET http://localhost:8080/api/learning/certificate/1
+
+### ============ 课程笔记（需登录） ============
+### 68. 添加笔记
+POST http://localhost:8080/api/learning/note
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"courseId":1,"sectionId":11,"content":"Redis 是内存数据库，速度快"}
+
+### 69. 我的笔记
+GET http://localhost:8080/api/learning/notes?courseId=1
+Authorization: Bearer {{userToken}}
+
+### 70. 删除笔记
+DELETE http://localhost:8080/api/learning/note/1
+Authorization: Bearer {{userToken}}
+
+### ============ 收藏 / 购物车（需登录） ============
+### 71. 收藏/取消
+POST http://localhost:8080/api/course/1/favorite
+Authorization: Bearer {{userToken}}
+
+### 72. 我的收藏
+GET http://localhost:8080/api/course/favorites
+Authorization: Bearer {{userToken}}
+
+### 73. 加入购物车
+POST http://localhost:8080/api/course/1/cart
+Authorization: Bearer {{userToken}}
+
+### 74. 我的购物车
+GET http://localhost:8080/api/course/cart
+Authorization: Bearer {{userToken}}
+
+### 75. 移除购物车
+DELETE http://localhost:8080/api/course/cart/1
+Authorization: Bearer {{userToken}}
+
+### ============ 讲师工作台（需 Bearer {{teacherToken}}） ============
+### 22. 我的课程
+GET http://localhost:8080/api/teacher/courses
+Authorization: Bearer {{teacherToken}}
+
+### 23. 我的学员
+GET http://localhost:8080/api/teacher/students
+Authorization: Bearer {{teacherToken}}
+
+### 24. 学员学习进度统计
+GET http://localhost:8080/api/teacher/students/progress?courseId=1
+Authorization: Bearer {{teacherToken}}
+
+### 25. 考试成绩分析
+GET http://localhost:8080/api/teacher/exam/analysis?courseId=1
+Authorization: Bearer {{teacherToken}}
+
+### ============ 运营后台（需 Bearer {{opsToken}}） ============
+### 26. 课程列表
+GET http://localhost:8080/api/ops/courses?pageNum=1&pageSize=10
+Authorization: Bearer {{opsToken}}
+
+### 27. 课程上架（status: 1-待上架 2-已上架 3-下架 4-已完结）
+POST http://localhost:8080/api/ops/courses/1/status?status=2
+Authorization: Bearer {{opsToken}}
+
+### 28. 用户列表
+GET http://localhost:8080/api/ops/users?pageNum=1&pageSize=10&role=2
+Authorization: Bearer {{opsToken}}
+
+### 29. 禁用用户（status: 0-禁用 1-启用）
+POST http://localhost:8080/api/ops/users/1/status?status=0
+Authorization: Bearer {{opsToken}}
+
+### 37. 讲师申请列表
+GET http://localhost:8080/api/ops/teacher-applies?pageNum=1&pageSize=10&auditStatus=0
+Authorization: Bearer {{opsToken}}
+
+### 38. 通过讲师申请（通过后该用户 role 变 3）
+POST http://localhost:8080/api/ops/teacher-applies/3/approve
+Authorization: Bearer {{opsToken}}
+
+### 39. 拒绝讲师申请
+POST http://localhost:8080/api/ops/teacher-applies/3/reject?reason=资质不足
+Authorization: Bearer {{opsToken}}
+
+### 78. 运营创建优惠券
+POST http://localhost:8080/api/ops/coupons
+Content-Type: application/json
+Authorization: Bearer {{opsToken}}
+
+{"name":"满100减20","type":1,"threshold":10000,"amount":2000,"totalCount":100,"validStart":"2026-11-01T00:00:00","validEnd":"2026-12-31T23:59:59"}
+
+### 78.1 优惠券列表
+GET http://localhost:8080/api/ops/coupons?pageNum=1&pageSize=10
+Authorization: Bearer {{opsToken}}
+
+### ============ 超级管理端（需 Bearer {{adminToken}}） ============
+### 31. 用户列表
+GET http://localhost:8080/api/admin/users?pageNum=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+### 32. 课程列表（管理端看所有状态）
+GET http://localhost:8080/api/admin/courses?pageNum=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+### 32.1 重置用户密码（返回默认密码 123456）
+POST http://localhost:8080/api/admin/users/2/reset-password
+Authorization: Bearer {{adminToken}}
+
+### 32.2 全平台订单列表
+GET http://localhost:8080/api/admin/orders?pageNum=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+### 32.3 按状态筛选订单
+GET http://localhost:8080/api/admin/orders?pageNum=1&pageSize=10&status=2
+Authorization: Bearer {{adminToken}}
+
+### 32.4 超管工作台统计
+GET http://localhost:8080/api/admin/stats
+Authorization: Bearer {{adminToken}}
+
+### 32.5 订单关键词搜索
+GET http://localhost:8080/api/admin/orders?pageNum=1&pageSize=10&keyword=13900000005
+Authorization: Bearer {{adminToken}}
+
+### 32.6 订单按创建时间范围筛选
+GET http://localhost:8080/api/admin/orders?pageNum=1&pageSize=10&startTime=2026-11-01 00:00:00&endTime=2026-11-30 23:59:59
+Authorization: Bearer {{adminToken}}
+
+### 32.7 关闭待支付订单（{id} 换成实际订单号）
+POST http://localhost:8080/api/admin/orders/{id}/close
+Authorization: Bearer {{adminToken}}
+
+### 32.8 退款（仅已支付订单）
+POST http://localhost:8080/api/admin/orders/{id}/refund
+Authorization: Bearer {{adminToken}}
+
+### 40. 超管直接任命运营（role=1）
+POST http://localhost:8080/api/admin/users/2/role?role=1
+Authorization: Bearer {{adminToken}}
+
+### ============ 营销：优惠券（需登录） ============
+### 79. 可领取的优惠券列表（公开）
+GET http://localhost:8080/api/promotion/coupons
+
+### 80. 领取优惠券
+POST http://localhost:8080/api/promotion/coupons/1/receive
+Authorization: Bearer {{userToken}}
+
+### 81. 我的优惠券
+GET http://localhost:8080/api/promotion/coupons/my
+Authorization: Bearer {{userToken}}
+
+### 82. 用券下单
+POST http://localhost:8080/api/trade/order?courseId=1&userCouponId=1
+Authorization: Bearer {{userToken}}
+
+### ============ 其他：验证码限流 / 签到 ============
+### 83. 发送验证码（第一次成功）
+POST http://localhost:8080/api/user/sms?phone=13800138000
+
+### 84. 60 秒内再次发送（预期失败）
+POST http://localhost:8080/api/user/sms?phone=13800138000
+
+### 85. 今日签到
+POST http://localhost:8080/api/learning/sign
+Authorization: Bearer {{userToken}}
+
+### 86. 今日重复签到（预期 firstTimeToday=false）
+POST http://localhost:8080/api/learning/sign
+Authorization: Bearer {{userToken}}
+
+### 87. 查询某月签到
+GET http://localhost:8080/api/learning/sign?month=2026-11
+Authorization: Bearer {{userToken}}
+
+### 91. 下单（同时写入 ZSet：order:timeout）
+POST http://localhost:8080/api/trade/order?courseId=1
+Authorization: Bearer {{userToken}}
+
+### ============ JWT 安全专项 ============
+### 95. 不带 token 访问需要登录的接口 → 预期 code=401
+GET http://localhost:8080/api/trade/orders
+
+### 96. 伪造 X-User-Role 请求头访问超管接口 → 预期 401（请求头已不被信任）
+GET http://localhost:8080/api/admin/stats
+X-User-Role: 0
+X-User-Id: 100
+
+### 97. 篡改 token（末尾追加字符）→ 预期 401
+GET http://localhost:8080/api/trade/orders
+Authorization: Bearer {{userToken}}x
+
+### 98. 学员 token 访问超管接口 → 预期 403
+GET http://localhost:8080/api/admin/users
+Authorization: Bearer {{userToken}}
+
+### 99. 讲师 token 访问运营接口 → 预期 403
+GET http://localhost:8080/api/ops/courses
+Authorization: Bearer {{teacherToken}}
+
+### 100. 超管 token 访问运营/讲师接口 → 预期放行（超管拥有全部后台权限）
+GET http://localhost:8080/api/ops/courses
+Authorization: Bearer {{adminToken}}
+
+### ============ AI 智能体（P1：身份透传 + 会话/trace 落库 + 工具治理） ============
+### 110. 流式聊天（SSE）→ 返回 data/param/stop 事件
+###     需要先设置环境变量 DASHSCOPE_API_KEY，否则模型侧返回 401
+###     会话与消息会写入 ai_chat_session / ai_chat_message，调用结束写入 ai_trace
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"推荐一门 PPT 副业课程","sessionId":"p1-demo-001"}
+
+### 111. 推荐智能体触发工具（queryCourseById 只读工具，审计写入 ai_tool_call）
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"课程 1 的详情是什么？","sessionId":"p1-demo-002"}
+
+### 112. 身份透传验证：LEARNING 智能体调用 queryMyCourses（需要登录，role=2/3）
+###      未登录（不带 Authorization）→ 工具守卫拦截，模型收到「无权调用」的错误结果
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"我报名了哪些课程？","sessionId":"p1-demo-003"}
+
+### 113. 停止生成（只能停止自己的会话）
+POST http://localhost:8080/chat/stop?sessionId=p1-demo-001
+Authorization: Bearer {{userToken}}
+
+### ============ AI 智能体（P2：LEARNING 智能体 + RAG） ============
+### 114. 知识库命中：返回正文 + 引用，1003 事件里带 ragCitations（courseId/sectionId/score）
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"缓存穿透和缓存雪崩有什么区别？","sessionId":"p2-demo-001"}
+
+### 115. 知识库无命中：直接拒答（不调用模型，ai_trace.status=REFUSED）
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"作业提交截止时间是什么时候？","sessionId":"p2-demo-002"}
+
+### 116. 个人学习数据：跳过向量检索，走 queryMyCourses 工具，不产生引用
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"我的学习进度怎么样？","sessionId":"p2-demo-003"}
+
+### 117. L1 术语覆盖：问题里的术语不在资料中 → 直接拒答（ai_trace.status=REFUSED，reason=术语未覆盖: Lua）
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"Redis 的 Lua 脚本怎么用？","sessionId":"p2-demo-004"}
+
+### 118. L5 生成后校验：模型自称资料不足时，不推送 ragCitations（ai_trace.status=UNGROUNDED）
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"Spring Boot 快速上手讲什么？","sessionId":"p2-demo-005"}
+
+### 119. 平台规则固定返回：命中 INVOICE_01，不调用大模型；SSE 带 TRANSFER(1004) 事件（ai_trace.status=RULE_HIT）
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"怎么开发票？","sessionId":"sv-demo-001"}
+
+### 120. 明确要求转人工：自动建单，SSE 的 TRANSFER 事件携带 ticketNo（ai_trace.status=HANDOFF）
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"我要转人工","sessionId":"sv-demo-002"}
+
+### 121. 我的工单
+GET http://localhost:8080/api/tickets/my
+Authorization: Bearer {{userToken}}
+
+### 122. 用户主动建单
+POST http://localhost:8080/api/tickets
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"订单支付成功但课程未开通，订单号 123456","category":"REFUND","sessionId":"sv-demo-003"}
+
+### 123. 客服工作台队列（仅 role=5 或 0；学员访问返回 403）
+GET http://localhost:8080/api/service/tickets?mine=false
+Authorization: Bearer {{agentToken}}
+
+### 124. 认领工单（并发抢单只有一个成功）
+POST http://localhost:8080/api/service/tickets/1/claim
+Authorization: Bearer {{agentToken}}
+
+### 125. 客服回复
+POST http://localhost:8080/api/service/tickets/1/reply
+Content-Type: application/json
+Authorization: Bearer {{agentToken}}
+
+{"content":"已收到，正在为你核查订单，预计 10 分钟内回复。"}
+
+### 126. 标记解决
+POST http://localhost:8080/api/service/tickets/1/resolve
+Content-Type: application/json
+Authorization: Bearer {{agentToken}}
+
+{"remark":"已核实并处理"}
+
+### 127. 今日服务指标：待处理、今日新增/解决、平均首响秒数
+GET http://localhost:8080/api/service/stats/today
+Authorization: Bearer {{agentToken}}
+
+### 128. 客服角标：待认领 + 等我回复（侧边栏 60 秒轮询）
+GET http://localhost:8080/api/service/unread
+Authorization: Bearer {{agentToken}}
+
+### 129. 满意度评价（本人、工单已解决/关闭、仅一次；重复评价返回 400）
+POST http://localhost:8080/api/tickets/1/rate
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"score":5}
+
+# 超时升级验证：建单后把 create_time 回拨 20 分钟，60 秒内 priority 变 3 且流水出现 ESCALATE
+# UPDATE fy_db.service_ticket SET create_time = DATE_SUB(NOW(), INTERVAL 20 MINUTE) WHERE id = ?;
+
+### ============ 规则库运营配置（role=1 或 0；学员访问返回 403） ============
+### 130. 规则分页：可按编号/标题/关键词、生效范围、启停状态筛选
+GET http://localhost:8080/api/ops/policies?pageNum=1&pageSize=10&scope=ALL&status=1
+Authorization: Bearer {{opsToken}}
+
+### 131. 新增规则（scope: ALL-全部 CHAT-仅AI对话 TICKET-仅工单归类）
+POST http://localhost:8080/api/ops/policies
+Content-Type: application/json
+Authorization: Bearer {{opsToken}}
+
+{"code":"QA_DEMO_01","category":"OTHER","scope":"ALL","title":"示例规则","keywords":"示例关键词","excludeKeywords":"","priority":10,"status":1,"answer":"这是一条固定话术"}
+
+### 132. 编辑规则（版本号自动 +1，命中统计不变）
+PUT http://localhost:8080/api/ops/policies/1
+Content-Type: application/json
+Authorization: Bearer {{opsToken}}
+
+{"code":"REFUND_01","category":"REFUND","scope":"ALL","title":"课程退款规则","keywords":"退款,退钱,退费,退课","excludeKeywords":"","priority":100,"status":1,"answer":"以订单页退款说明为准，需要核对订单请转人工。"}
+
+### 133. 启用/停用规则
+POST http://localhost:8080/api/ops/policies/1/status?status=0
+Authorization: Bearer {{opsToken}}
+
+### 134. 命中统计验证：先发一条「课程能退款吗」，再查库
+# SELECT code, scope, priority, hit_count, last_hit_at FROM platform_policy WHERE code='REFUND_01';
+
+### 135. 规则命中预览（dry-run，不写 hit_count；scene=CHAT/TICKET）
+POST http://localhost:8080/api/ops/policies/preview
+Content-Type: application/json
+Authorization: Bearer {{opsToken}}
+
+{"question":"课程能退款吗","scene":"CHAT"}
+
+### 136. 规则回归：36 条「问题 → 期望规则」，失败退出码非 0
+# powershell -ExecutionPolicy Bypass -File scripts\policy-regression.ps1
+
+### ============ 工单实时推送（SSE）与转派候选（role=5 或 0） ============
+### 137. 客服订阅工单事件流：用 curl.exe -sN 观察，event=ticket，data.type 为 CREATED/CLAIM/AGENT_REPLY 等
+# curl.exe -sN -H "Authorization: Bearer {{agentToken}}" http://localhost:8080/api/service/tickets/stream
+GET http://localhost:8080/api/service/tickets/stream
+Accept: text/event-stream
+Authorization: Bearer {{agentToken}}
+
+### 138. 用户订阅自己的工单事件流（只推本人的工单）
+# curl.exe -sN -H "Authorization: Bearer {{userToken}}" http://localhost:8080/api/tickets/stream
+GET http://localhost:8080/api/tickets/stream
+Accept: text/event-stream
+Authorization: Bearer {{userToken}}
+
+### 139. 转派候选人：role=5 且启用，排除当前操作人
+GET http://localhost:8080/api/service/agents
+Authorization: Bearer {{agentToken}}
+
+### 140. 转派给指定客服（targetAgentId 取 139 返回的 id；非客服/已停用返回 400）
+POST http://localhost:8080/api/service/tickets/1/transfer
+Content-Type: application/json
+Authorization: Bearer {{agentToken}}
+
+{"targetAgentId":102,"reason":"班次交接"}
+
+### ============ P3 写操作：二次确认 + 幂等执行 ============
+### 141. 触发写操作：SSE 只返回「待确认」，不产生副作用
+###      curl.exe -sN 观察最后会收到 eventType=1005，data 里带 confirmToken / confirmText / toolName
+POST http://localhost:8080/chat
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"question":"帮我收藏课程1","sessionId":"p3-demo-101"}
+
+### 142. 确认执行（confirmToken 换成 141 返回的值；前端只传令牌，业务参数由服务端还原）
+POST http://localhost:8080/chat/confirm
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"confirmToken":"{{confirmToken}}"}
+
+### 143. 同一令牌再次确认 → code=409（Redis GETDEL，令牌一次有效）
+POST http://localhost:8080/chat/confirm
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{"confirmToken":"{{confirmToken}}"}
+
+### 144. 他人令牌确认 → code=403（令牌与 userId 绑定）
+POST http://localhost:8080/chat/confirm
+Content-Type: application/json
+Authorization: Bearer {{agentToken}}
+
+{"confirmToken":"{{confirmToken}}"}
+
+### 145. 幂等验证：同一会话重复触发并确认，副作用只发生一次
+# SELECT count(*) FROM course_favorite WHERE user_id=? AND course_id=1;
+# SELECT tool_name, status, count(*) FROM ai_tool_call WHERE user_id=? GROUP BY tool_name, status;
+# 预期：收藏记录 1 条；favoriteCourse 的 ai_tool_call 只有 1 条 SUCCESS
+
+### 146. PENDING 扫尾验证：手工造一条 10 分钟前的 PENDING，等定时任务（60 秒）后状态变 FAILED
+# INSERT INTO ai_tool_call (request_id, session_id, user_id, tool_name, args_hash, idem_key, status, create_time)
+# VALUES ('test','test',7,'favoriteCourse','x','reconcile-test-1','PENDING', DATE_SUB(NOW(), INTERVAL 10 MINUTE));
+# SELECT status, error_msg FROM ai_tool_call WHERE idem_key='reconcile-test-1';
+
